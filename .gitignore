@@ -1,0 +1,31 @@
+# Local OpenTofu/Terraform working directories and state.
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+
+# Saved plans and crash logs can contain sensitive values.
+*.tfplan
+crash.log
+crash.*.log
+
+# Local input values; keep tofu.tfvars.example tracked.
+*.tfvars
+*.tfvars.json
+
+# Local overrides and CLI configuration.
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+.tofurc
+tofu.rc
+
+# Generated release manifests and Python caches.
+release-assets*.json
+__pycache__/
+*.py[cod]
+
+# Commit .terraform.lock.hcl: this is also OpenTofu's provider lockfile.

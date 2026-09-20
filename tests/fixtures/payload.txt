@@ -1,0 +1,1 @@
+Offline OpenTofu test fixture, not a release artifact.

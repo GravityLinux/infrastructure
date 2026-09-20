@@ -1,0 +1,22 @@
+{
+  "os/fixture.zip": {
+    "source": "tests/fixtures/payload.txt",
+    "sha256": "6d3ae95c6059116a6ffc3c8543b95ef269b4e66c132f83ea2be4b558ed6338d3",
+    "content_type": "application/zip"
+  },
+  "installer/installer_data.json": {
+    "source": "tests/fixtures/payload.txt",
+    "sha256": "6d3ae95c6059116a6ffc3c8543b95ef269b4e66c132f83ea2be4b558ed6338d3",
+    "content_type": "application/json"
+  },
+  "installer/latest": {
+    "source": "tests/fixtures/payload.txt",
+    "sha256": "6d3ae95c6059116a6ffc3c8543b95ef269b4e66c132f83ea2be4b558ed6338d3",
+    "content_type": "text/plain"
+  },
+  "index.sh": {
+    "source": "tests/fixtures/payload.txt",
+    "sha256": "6d3ae95c6059116a6ffc3c8543b95ef269b4e66c132f83ea2be4b558ed6338d3",
+    "content_type": "text/plain"
+  }
+}

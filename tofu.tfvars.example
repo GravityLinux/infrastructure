@@ -1,0 +1,8 @@
+bucket_name = "gravity-linux-artifacts-REPLACE-WITH-UNIQUE-SUFFIX"
+aws_region  = "us-east-1"
+# First apply with false, delegate the output NS records, then change to true.
+enable_delivery = false
+# Set true together with enable_delivery to authorize activation of Pro ($15/month).
+approve_pro_subscription = false
+# Set after the release assets have been prepared and validated:
+# artifact_manifest = "release-assets.json"
