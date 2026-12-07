@@ -63,6 +63,24 @@ class ArtifactTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             prepare.generate(self.root, self.bootstrap, old)
 
+    def test_swift_artifacts_preserve_legacy_payload(self):
+        previous = prepare.generate(self.root, self.bootstrap)
+        self.bootstrap.write_text(self.bootstrap.read_text().replace(
+            "https://cdn.gravitylinux.org/installer/latest", "$INSTALLER_BASE/latest"))
+        (self.root / "boot").mkdir()
+        additions = ("installer/latest.json", "installer/installer-v1.tar.gz.sha256",
+                     "boot/m1n1.bin", "boot/m1n1.bin.sha256")
+        for key in additions:
+            (self.root / key).write_bytes(b"fixture")
+        # A leftover stage2 must not replace the previously published payload.
+        (self.root / "os/boot.bin").write_bytes(b"ignored leftover")
+        result = prepare.generate(self.root, self.bootstrap, previous)
+        self.assertEqual(result["os/boot.bin"], previous["os/boot.bin"])
+        self.assertTrue(set(additions).issubset(result))
+        self.assertEqual(result["installer/latest.json"]["content_type"], "application/json")
+        self.assertEqual(result["boot/m1n1.bin.sha256"]["content_type"], "text/plain; charset=utf-8")
+        self.assertEqual(result["index.sh"]["content_type"], "text/plain; charset=utf-8")
+
 
 if __name__ == "__main__":
     unittest.main()

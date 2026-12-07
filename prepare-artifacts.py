@@ -22,7 +22,7 @@ def generate(serve, bootstrap, previous=None):
     for forbidden in ("IPSW_BASE", "localhost", "127.0.0.1", "lan-test", "installer-dev", "--insecure", "SSL_CERT_FILE"):
         if forbidden in script:
             raise ValueError(f"Bootstrap contains test/local override: {forbidden}")
-    for value in ("https://cdn.gravitylinux.org/installer/latest",
+    for value in ("https://cdn.gravitylinux.org/installer/latest" if "$INSTALLER_BASE/latest" not in script else "$INSTALLER_BASE/latest",
                   "https://cdn.gravitylinux.org/installer/installer_data.json",
                   "https://cdn.gravitylinux.org/installer"):
         if value not in script:
@@ -37,8 +37,14 @@ def generate(serve, bootstrap, previous=None):
         "installer/latest": serve / "installer/latest",
         "installer/installer_data.json": serve / "installer/installer_data.json",
         f"installer/installer-{version}.tar.gz": serve / f"installer/installer-{version}.tar.gz",
-        "os/boot.bin": serve / "os/boot.bin",
     }
+    swift = (serve / "installer/latest.json").is_file()
+    if swift:
+        for key in ("installer/latest.json", f"installer/installer-{version}.tar.gz.sha256",
+                    "boot/m1n1.bin", "boot/m1n1.bin.sha256"):
+            paths[key] = serve / key
+    else:
+        paths["os/boot.bin"] = serve / "os/boot.bin"
     for entry in entries:
         name = safe_name(entry["package"])
         if not name.endswith(".zip"):
@@ -54,7 +60,7 @@ def generate(serve, bootstrap, previous=None):
             raise ValueError(f"Missing/empty artifact: {path}")
         with path.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        mutable = key in ("index.sh", "installer/latest", "installer/installer_data.json", "os/boot.bin")
+        mutable = key in ("index.sh", "installer/latest", "installer/latest.json", "installer/installer_data.json", "os/boot.bin", "boot/m1n1.bin", "boot/m1n1.bin.sha256")
         if not mutable and key in result and result[key]["sha256"] != digest:
             raise ValueError(f"Immutable artifact changed: {key}; use a new filename")
         content_type = "application/octet-stream"
@@ -62,6 +68,10 @@ def generate(serve, bootstrap, previous=None):
             content_type = "application/zip"
         elif key.endswith(".tar.gz"):
             content_type = "application/gzip"
+        elif key.endswith(".json"):
+            content_type = "application/json"
+        elif key.endswith(".sha256") or key in ("index.sh", "installer/latest"):
+            content_type = "text/plain; charset=utf-8"
         result[key] = {"source": str(path.resolve()), "sha256": digest, "content_type": content_type}
     # Historical payloads stay in the manifest; historical control pointers don't.
     return result

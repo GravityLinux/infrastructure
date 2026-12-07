@@ -1,6 +1,6 @@
 locals {
   artifacts = var.artifact_manifest == null ? {} : jsondecode(file(var.artifact_manifest))
-  controls  = toset(["index.sh", "installer/latest", "installer/installer_data.json"])
+  controls  = toset(["index.sh", "installer/latest", "installer/latest.json", "installer/installer_data.json"])
 }
 
 # Files are streamed by the provider's multipart uploader, including >5 GiB ZIPs.
@@ -12,7 +12,7 @@ resource "aws_s3_object" "payload" {
   source        = each.value.source
   source_hash   = each.value.sha256
   content_type  = each.value.content_type
-  cache_control = each.key == "os/boot.bin" ? "public, max-age=60" : "public, max-age=31536000, immutable"
+  cache_control = contains(["os/boot.bin", "boot/m1n1.bin", "boot/m1n1.bin.sha256"], each.key) ? "public, max-age=60" : "public, max-age=31536000, immutable"
   metadata      = { sha256 = each.value.sha256 }
   depends_on    = [aws_s3_bucket_versioning.artifacts, aws_s3_bucket_server_side_encryption_configuration.artifacts, terraform_data.activate_pro]
   lifecycle {
@@ -45,12 +45,12 @@ resource "aws_s3_object" "installer_data" {
 }
 
 resource "aws_s3_object" "latest" {
-  for_each      = { for key, artifact in local.artifacts : key => artifact if key == "installer/latest" }
+  for_each      = { for key, artifact in local.artifacts : key => artifact if contains(["installer/latest", "installer/latest.json"], key) }
   bucket        = aws_s3_bucket.artifacts.id
   key           = each.key
   source        = each.value.source
   source_hash   = each.value.sha256
-  content_type  = "text/plain; charset=utf-8"
+  content_type  = each.key == "installer/latest.json" ? "application/json" : "text/plain; charset=utf-8"
   cache_control = "public, max-age=60"
   metadata      = { sha256 = each.value.sha256 }
   depends_on    = [aws_s3_object.installer_data]
