@@ -76,9 +76,13 @@ class ArtifactTests(unittest.TestCase):
         (self.root / "os/boot.bin").write_bytes(b"ignored leftover")
         result = prepare.generate(self.root, self.bootstrap, previous)
         self.assertEqual(result["os/boot.bin"], previous["os/boot.bin"])
-        self.assertTrue(set(additions).issubset(result))
+        expected = ("installer/latest.json", "installer/installer-v1.tar.gz.sha256",
+                    "boot/m1n1.bin.gz", "boot/m1n1.bin.gz.sha256")
+        self.assertTrue(set(expected).issubset(result))
+        self.assertNotIn("boot/m1n1.bin", result)
         self.assertEqual(result["installer/latest.json"]["content_type"], "application/json")
-        self.assertEqual(result["boot/m1n1.bin.sha256"]["content_type"], "text/plain; charset=utf-8")
+        self.assertEqual(result["boot/m1n1.bin.gz"]["content_type"], "application/gzip")
+        self.assertEqual(result["boot/m1n1.bin.gz.sha256"]["content_type"], "text/plain; charset=utf-8")
         self.assertEqual(result["index.sh"]["content_type"], "text/plain; charset=utf-8")
 
 
