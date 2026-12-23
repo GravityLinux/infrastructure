@@ -69,7 +69,7 @@ class ArtifactTests(unittest.TestCase):
             "https://cdn.gravitylinux.org/installer/latest", "$INSTALLER_BASE/latest"))
         (self.root / "boot").mkdir()
         additions = ("installer/latest.json", "installer/installer-v1.tar.gz.sha256",
-                     "boot/m1n1.bin", "boot/m1n1.bin.sha256")
+                     "boot/graviton.macho", "boot/graviton.macho.sha256")
         for key in additions:
             (self.root / key).write_bytes(b"fixture")
         # A leftover stage2 must not replace the previously published payload.
@@ -77,12 +77,12 @@ class ArtifactTests(unittest.TestCase):
         result = prepare.generate(self.root, self.bootstrap, previous)
         self.assertEqual(result["os/boot.bin"], previous["os/boot.bin"])
         expected = ("installer/latest.json", "installer/installer-v1.tar.gz.sha256",
-                    "boot/m1n1.bin.gz", "boot/m1n1.bin.gz.sha256")
+                    "boot/graviton.macho.gz", "boot/graviton.macho.gz.sha256")
         self.assertTrue(set(expected).issubset(result))
-        self.assertNotIn("boot/m1n1.bin", result)
+        self.assertNotIn("boot/graviton.macho", result)
         self.assertEqual(result["installer/latest.json"]["content_type"], "application/json")
-        self.assertEqual(result["boot/m1n1.bin.gz"]["content_type"], "application/gzip")
-        self.assertEqual(result["boot/m1n1.bin.gz.sha256"]["content_type"], "text/plain; charset=utf-8")
+        self.assertEqual(result["boot/graviton.macho.gz"]["content_type"], "application/gzip")
+        self.assertEqual(result["boot/graviton.macho.gz.sha256"]["content_type"], "text/plain; charset=utf-8")
         self.assertEqual(result["index.sh"]["content_type"], "text/plain; charset=utf-8")
 
 
