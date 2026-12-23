@@ -69,7 +69,8 @@ class ArtifactTests(unittest.TestCase):
             "https://cdn.gravitylinux.org/installer/latest", "$INSTALLER_BASE/latest"))
         (self.root / "boot").mkdir()
         additions = ("installer/latest.json", "installer/installer-v1.tar.gz.sha256",
-                     "boot/graviton.macho", "boot/graviton.macho.sha256")
+                     "boot/graviton-96.macho", "boot/graviton-96.macho.sha256",
+                     "boot/graviton-128.macho", "boot/graviton-128.macho.sha256")
         for key in additions:
             (self.root / key).write_bytes(b"fixture")
         # A leftover stage2 must not replace the previously published payload.
@@ -77,12 +78,16 @@ class ArtifactTests(unittest.TestCase):
         result = prepare.generate(self.root, self.bootstrap, previous)
         self.assertEqual(result["os/boot.bin"], previous["os/boot.bin"])
         expected = ("installer/latest.json", "installer/installer-v1.tar.gz.sha256",
-                    "boot/graviton.macho.gz", "boot/graviton.macho.gz.sha256")
+                    "boot/graviton-96.macho.gz", "boot/graviton-96.macho.gz.sha256",
+                    "boot/graviton-128.macho.gz", "boot/graviton-128.macho.gz.sha256")
         self.assertTrue(set(expected).issubset(result))
-        self.assertNotIn("boot/graviton.macho", result)
+        self.assertNotIn("boot/graviton-96.macho", result)
+        self.assertNotIn("boot/graviton-128.macho", result)
         self.assertEqual(result["installer/latest.json"]["content_type"], "application/json")
-        self.assertEqual(result["boot/graviton.macho.gz"]["content_type"], "application/gzip")
-        self.assertEqual(result["boot/graviton.macho.gz.sha256"]["content_type"], "text/plain; charset=utf-8")
+        self.assertEqual(result["boot/graviton-96.macho.gz"]["content_type"], "application/gzip")
+        self.assertEqual(result["boot/graviton-96.macho.gz.sha256"]["content_type"], "text/plain; charset=utf-8")
+        self.assertEqual(result["boot/graviton-128.macho.gz"]["content_type"], "application/gzip")
+        self.assertEqual(result["boot/graviton-128.macho.gz.sha256"]["content_type"], "text/plain; charset=utf-8")
         self.assertEqual(result["index.sh"]["content_type"], "text/plain; charset=utf-8")
 
 
