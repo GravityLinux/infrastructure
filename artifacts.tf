@@ -12,7 +12,7 @@ resource "aws_s3_object" "payload" {
   source        = each.value.source
   source_hash   = each.value.sha256
   content_type  = each.value.content_type
-  cache_control = contains(["os/boot.bin", "boot/m1n1.bin", "boot/m1n1.bin.sha256"], each.key) ? "public, max-age=60" : "public, max-age=31536000, immutable"
+  cache_control = each.key == "os/boot.bin" || startswith(each.key, "boot/") ? "public, max-age=60" : "public, max-age=31536000, immutable"
   metadata      = { sha256 = each.value.sha256 }
   depends_on    = [aws_s3_bucket_versioning.artifacts, aws_s3_bucket_server_side_encryption_configuration.artifacts, terraform_data.activate_pro]
   lifecycle {
