@@ -94,7 +94,11 @@ def generate(serve, bootstrap, previous=None, stage1_out=None):
         paths[f"os/{name}"] = serve / "os" / name
         boot_object = entry.get("boot_object")
         if boot_object:
-            boot_objects.add(safe_name(boot_object))
+            boot_name = safe_name(boot_object)
+            if boot_name == "graviton.macho":
+                boot_objects.update(("graviton-96.macho", "graviton-128.macho"))
+            else:
+                boot_objects.add(boot_name)
 
     swift = (serve / "installer/latest.json").is_file()
     if swift:
