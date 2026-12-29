@@ -94,18 +94,14 @@ def generate(serve, bootstrap, previous=None, stage1_out=None):
         paths[f"os/{name}"] = serve / "os" / name
         boot_object = entry.get("boot_object")
         if boot_object:
-            boot_name = safe_name(boot_object)
-            if boot_name == "graviton.macho":
-                boot_objects.update(("graviton-96.macho", "graviton-128.macho"))
-            else:
-                boot_objects.add(boot_name)
+            boot_objects.add(safe_name(boot_object))
 
     swift = (serve / "installer/latest.json").is_file()
     if swift:
         paths["installer/latest.json"] = serve / "installer/latest.json"
         paths[f"installer/installer-{version}.tar.gz.sha256"] = serve / f"installer/installer-{version}.tar.gz.sha256"
         if not boot_objects:
-            boot_objects.update(("graviton-96.macho", "graviton-128.macho"))
+            boot_objects.add("graviton.macho")
         for boot_object in sorted(boot_objects):
             gz_name = boot_object if boot_object.endswith(".gz") else f"{boot_object}.gz"
             gz_path = serve / "boot" / gz_name
