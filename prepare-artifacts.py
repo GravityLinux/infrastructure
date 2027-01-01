@@ -102,6 +102,9 @@ def generate(serve, bootstrap, previous=None, stage1_out=None):
         paths[f"installer/installer-{version}.tar.gz.sha256"] = serve / f"installer/installer-{version}.tar.gz.sha256"
         if not boot_objects:
             boot_objects.add("graviton.macho")
+        raw_stage1 = serve / "boot/graviton.bin"
+        if raw_stage1.is_file():
+            boot_objects.add("graviton.bin")
         for boot_object in sorted(boot_objects):
             gz_name = boot_object if boot_object.endswith(".gz") else f"{boot_object}.gz"
             gz_path = serve / "boot" / gz_name
@@ -118,6 +121,16 @@ def generate(serve, bootstrap, previous=None, stage1_out=None):
                 out_gz, out_sha = compress_stage1(raw_path, stage1_dir, gz_name)
                 paths[f"boot/{gz_name}"] = out_gz
                 paths[f"boot/{gz_name}.sha256"] = out_sha
+            if boot_object == "graviton.bin":
+                raw_path = serve / "boot/graviton.bin"
+                raw_sha_path = serve / "boot/graviton.bin.sha256"
+                if not raw_path.is_file() or raw_path.stat().st_size == 0:
+                    raise ValueError(f"Missing/empty raw stage1 artifact: {raw_path}")
+                if not raw_sha_path.is_file():
+                    raise ValueError(f"Missing raw stage1 checksum: {raw_sha_path}")
+                verify_sha256_file(raw_sha_path, raw_path, "graviton.bin")
+                paths["boot/graviton.bin"] = raw_path
+                paths["boot/graviton.bin.sha256"] = raw_sha_path
     else:
         paths["os/boot.bin"] = serve / "os/boot.bin"
 
