@@ -131,6 +131,52 @@ def generate(serve, bootstrap, previous=None, stage1_out=None):
                 verify_sha256_file(raw_sha_path, raw_path, "graviton.bin")
                 paths["boot/graviton.bin"] = raw_path
                 paths["boot/graviton.bin.sha256"] = raw_sha_path
+
+        # Optional standalone Stage 2 (boot.bin) and recovery kernel/initramfs
+        # assets used by the installer's Full and Recovery repair flows.
+        stage2_raw = serve / "boot/boot.bin"
+        stage2_gz = serve / "boot/boot.bin.gz"
+        stage2_gz_sha = serve / "boot/boot.bin.gz.sha256"
+        if stage2_gz.is_file() and stage2_gz_sha.is_file():
+            verify_gzip_file(stage2_gz)
+            verify_sha256_file(stage2_gz_sha, stage2_gz, "boot.bin.gz")
+            paths["boot/boot.bin.gz"] = stage2_gz
+            paths["boot/boot.bin.gz.sha256"] = stage2_gz_sha
+        elif stage2_raw.is_file():
+            if stage2_raw.stat().st_size == 0:
+                raise ValueError(f"Empty stage2 artifact: {stage2_raw}")
+            out_gz, out_sha = compress_stage1(stage2_raw, stage1_dir, "boot.bin.gz")
+            paths["boot/boot.bin.gz"] = out_gz
+            paths["boot/boot.bin.gz.sha256"] = out_sha
+        if stage2_raw.is_file():
+            stage2_sha = serve / "boot/boot.bin.sha256"
+            if stage2_sha.is_file():
+                verify_sha256_file(stage2_sha, stage2_raw, "boot.bin")
+                paths["boot/boot.bin"] = stage2_raw
+                paths["boot/boot.bin.sha256"] = stage2_sha
+
+        for recovery_name in ("recovery-vmlinuz", "recovery-initramfs.img"):
+            rec_path = serve / "boot" / recovery_name
+            rec_sha = serve / "boot" / f"{recovery_name}.sha256"
+            rec_gz = serve / "boot" / f"{recovery_name}.gz"
+            rec_gz_sha = serve / "boot" / f"{recovery_name}.gz.sha256"
+            if rec_gz.is_file() or rec_gz_sha.is_file():
+                if not rec_gz.is_file() or rec_gz.stat().st_size == 0:
+                    raise ValueError(f"Missing/empty recovery artifact: {rec_gz}")
+                if not rec_gz_sha.is_file():
+                    raise ValueError(f"Missing recovery checksum: {rec_gz_sha}")
+                verify_gzip_file(rec_gz)
+                verify_sha256_file(rec_gz_sha, rec_gz, f"{recovery_name}.gz")
+                paths[f"boot/{recovery_name}.gz"] = rec_gz
+                paths[f"boot/{recovery_name}.gz.sha256"] = rec_gz_sha
+            elif rec_path.is_file() or rec_sha.is_file():
+                if not rec_path.is_file() or rec_path.stat().st_size == 0:
+                    raise ValueError(f"Missing/empty recovery artifact: {rec_path}")
+                if not rec_sha.is_file():
+                    raise ValueError(f"Missing recovery checksum: {rec_sha}")
+                verify_sha256_file(rec_sha, rec_path, recovery_name)
+                paths[f"boot/{recovery_name}"] = rec_path
+                paths[f"boot/{recovery_name}.sha256"] = rec_sha
     else:
         paths["os/boot.bin"] = serve / "os/boot.bin"
 
